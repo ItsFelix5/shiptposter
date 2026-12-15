@@ -77,6 +77,7 @@ export default {
   "high seas": "highseas",
   "highseas": "highseas",
   "orpheus": "orpheus",
+  "heidi": "heidi-paws",
   "sprig": "sprig-dino",
   "stardance": "stardance_star",
   "stickers": "stickers",
