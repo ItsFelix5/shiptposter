@@ -122,7 +122,7 @@ export function moderate(event: types.MessageEvent, text: string): Verdict {
   if ("thread_ts" in event && event.thread_ts) return IGNORE;
   // I have used a bot before to show off something cool (fd deleted it), just flag
   if (subtype === "bot_message") return { action: "flag", reason: "Bot message" };
-  if (subtype)
+  if (subtype && subtype !== "file_share")
     return { action: "delete", reason: `Message subtype ${subtype} not allowed. dm felix if his code sucks` };
 
   if (!text)
