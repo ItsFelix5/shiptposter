@@ -57,7 +57,6 @@ export default {
   "tbh": "tbh_wave",
 
   // events
-  "advent": "aoc",
   "aoc": "aoc",
   "arcade": "arcade",
   "athena": "athena-logo",
@@ -181,8 +180,6 @@ export default {
   "debug": "dino-debugging",
   "fork": "fork",
   "git": "git",
-  "github": "github",
-  "gitlab": "gitlab",
   "lgtm": "lgtm",
   "merge": "mergedparrot",
   "merge conflict": "mergeconflictparrot",
@@ -290,12 +287,9 @@ export default {
 
   // art, design & media
   "adobe": "adobe",
-  "art": "art",
-  "camera": "camera",
   "canva": "canva",
   "cinema": "film_projector",
   "darkmode": "darkmodeparrot",
-  "draw": "pencil2",
   "drawing": "pencil2",
   "figma": "figma",
   "film": "film_projector",
@@ -309,7 +303,6 @@ export default {
   "picture": "camera",
   "premiere": "premiere",
   "sketch": "sketch",
-  "video": "movie_camera",
 
   // os & browsers
   "alpine": "alpinelinux",

@@ -52,21 +52,20 @@ app.event("message", async ({ event, client }) => {
       await notifyStewards(client, verdict.reason + ` (${shipLink(ts)})`);
       break;
     case "delete":
-      await deleteMessage(client, ts, verdict.reason);
-      return;
-    case "soft":
-      if (!userId) break;
-      if (acknowledged.has(userId) || (await hasPostedBefore(userId))) {
-        await client.chat.postEphemeral({
-          channel: SHIP_CHANNEL,
-          user: userId,
-          text:
-            "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
-            verdict.reason,
-        });
+    case "soft": {
+      const newcomer = !!userId && !acknowledged.has(userId) && !(await hasPostedBefore(userId));
+      if (verdict.action === "soft" && !newcomer) {
+        if (userId)
+          await client.chat.postEphemeral({
+            channel: SHIP_CHANNEL,
+            user: userId,
+            text:
+              "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
+              verdict.reason,
+          });
         break;
       }
-      if (!(await deleteMessage(client, ts, verdict.reason))) return;
+      if (!(await deleteMessage(client, ts, verdict.reason)) || !newcomer) return;
       await client.chat.postEphemeral({
         channel: SHIP_CHANNEL,
         user: userId,
@@ -90,9 +89,11 @@ Now go forth and ship :D`,
         ],
       });
       return;
+    }
   }
 
-  if (userId) {
+  const isReply = "thread_ts" in event && !!event.thread_ts && event.thread_ts !== ts;
+  if (userId && !isReply) {
     for (const name of Object.entries(REACTIONS)
       .filter(([k]) => new RegExp(k.length < 5 ? `(?<!\\w)${k}(?!\\w)` : k, "i").test(text))
       .map(([, emoji]) => emoji)) {

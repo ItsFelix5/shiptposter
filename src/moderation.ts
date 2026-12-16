@@ -135,7 +135,14 @@ export function moderate(event: types.MessageEvent, text: string): Verdict {
         "Howdy, unfortunately #ship doesn't allow projects hosted on vibecoding platforms although we'd be glad to accept any human made, organically grown projects you may smash together in the future.",
     };
 
-  if (!/https?:\/\//.test(text))
+  const hasMedia = !!(
+    event.files?.some(file => file.mimetype?.startsWith("image/") || file.mimetype?.startsWith("video/")) ||
+    event.attachments?.some(attachment => attachment.image_url || attachment.thumb_url) ||
+    event.blocks?.some(block => block.type === "image")
+  );
+  const hasLink = /https?:\/\//.test(text);
+
+  if (!hasLink && !hasMedia)
     return {
       action: "delete",
       reason:
@@ -143,6 +150,10 @@ export function moderate(event: types.MessageEvent, text: string): Verdict {
     };
 
   const issues: string[] = [];
+  if (!hasLink)
+    issues.push(
+      "Consider adding a link to a demo and the source code so others can try it and see how it works.",
+    );
   // If it has a custom emoji it's most likely not AI
   const pending: any[] = [...(event.blocks ?? [])];
   while (pending.length > 0) {
@@ -167,13 +178,7 @@ export function moderate(event: types.MessageEvent, text: string): Verdict {
       "Your message is a bit on the short side :P consider adding a description of what it is, how it works and telling us a bit about your journey.",
     );
 
-  if (
-    !(
-      event.files?.some(file => file.mimetype?.startsWith("image/") || file.mimetype?.startsWith("video/")) ||
-      event.attachments?.some(attachment => attachment.image_url || attachment.thumb_url) ||
-      event.blocks?.some(block => block.type === "image")
-    )
-  )
+  if (!hasMedia)
     issues.push("Adding a screenshot, photo or video makes your project a whole lot easier to ingest.");
   return issues.length > 0 ? { action: "soft", reason: issues.join("\n") } : IGNORE;
 }
