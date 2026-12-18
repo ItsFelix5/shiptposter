@@ -56,38 +56,42 @@ app.event("message", async ({ event, client }) => {
       const newcomer = !!userId && !acknowledged.has(userId) && !(await hasPostedBefore(userId));
       if (verdict.action === "soft" && !newcomer) {
         if (userId)
-          await client.chat.postEphemeral({
-            channel: SHIP_CHANNEL,
-            user: userId,
-            text:
-              "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
-              verdict.reason,
-          });
+          await client.chat
+            .postEphemeral({
+              channel: SHIP_CHANNEL,
+              user: userId,
+              text:
+                "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
+                verdict.reason,
+            })
+            .catch(console.error);
         break;
       }
       if (!(await deleteMessage(client, ts, verdict.reason)) || !newcomer) return;
-      await client.chat.postEphemeral({
-        channel: SHIP_CHANNEL,
-        user: userId,
-        text: "Welcome to #ship",
-        blocks: [
-          {
-            type: "section",
-            text: {
-              type: "mrkdwn",
-              text: `Hmmm, hi there... I don't think I recognise your face.
+      await client.chat
+        .postEphemeral({
+          channel: SHIP_CHANNEL,
+          user: userId,
+          text: "Welcome to #ship",
+          blocks: [
+            {
+              type: "section",
+              text: {
+                type: "mrkdwn",
+                text: `Hmmm, hi there... I don't think I recognise your face.
 Welcome to #ship! This channel was made for sharing the coolest most awesomest projects you built yourself! This can be anything from a personal website to doom running on your toothbrush (or something idk) to the evil murder robot you just put together (wait... where did it go? :neocat-ohno:) as long as you put some proper thought in it yourself and you are proud of it (no asking AI "make me a billion dollar AI SaaS, make no mistakes" :claw'd:, AI is allowed as long as you worked hard on it yourself).
 A good post should include: what your project is/does, why you made it and how, what you used and how we can use it. Ideally this should also include an image or video and links to the code and a hosted demo or download page.
 Oh and one last thing: *DO NOT USE AI TO WRITE THESE POSTS*. We are all human here (I hope). This isn't a sales pitch. You are showing off something *you* made and we wanna hear it! Not a soulless summary by a clanker.
 Now go forth and ship :D`,
+              },
             },
-          },
-          {
-            type: "actions",
-            elements: [{ type: "button", action_id: "ack_rules", text: plain("Got it"), style: "primary" }],
-          },
-        ],
-      });
+            {
+              type: "actions",
+              elements: [{ type: "button", action_id: "ack_rules", text: plain("Got it"), style: "primary" }],
+            },
+          ],
+        })
+        .catch(console.error);
       return;
     }
   }
