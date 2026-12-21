@@ -4,7 +4,8 @@ export type Verdict =
   | { action: "ignore" }
   | { action: "flag"; reason: string }
   | { action: "delete"; reason: string }
-  | { action: "soft"; reason: string };
+  | { action: "soft"; reason: string }
+  | { action: "warn"; reason: string };
 
 const IGNORE: Verdict = { action: "ignore" };
 
@@ -178,7 +179,10 @@ export function moderate(event: types.MessageEvent, text: string): Verdict {
       "Your message is a bit on the short side :P consider adding a description of what it is, how it works and telling us a bit about your journey.",
     );
 
-  if (!hasMedia)
-    issues.push("Adding a screenshot, photo or video makes your project a whole lot easier to ingest.");
-  return issues.length > 0 ? { action: "soft", reason: issues.join("\n") } : IGNORE;
+  const tips = hasMedia
+    ? []
+    : ["Adding a screenshot, photo or video makes your project a whole lot easier to ingest."];
+
+  if (issues.length > 0) return { action: "soft", reason: [...issues, ...tips].join("\n") };
+  return tips.length > 0 ? { action: "warn", reason: tips.join("\n") } : IGNORE;
 }

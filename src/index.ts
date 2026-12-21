@@ -14,6 +14,17 @@ const app = new App({
 const reported = new Set<string>();
 const acknowledged = new Set<string>();
 
+const suggest = (client: App["client"], user: string, reason: string) =>
+  client.chat
+    .postEphemeral({
+      channel: SHIP_CHANNEL,
+      user,
+      text:
+        "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
+        reason,
+    })
+    .catch(console.error);
+
 app.event("message", async ({ event, client }) => {
   if (event.channel !== SHIP_CHANNEL) return;
 
@@ -51,20 +62,14 @@ app.event("message", async ({ event, client }) => {
     case "flag":
       await notifyStewards(client, verdict.reason + ` (${shipLink(ts)})`);
       break;
+    case "warn":
+      if (userId) await suggest(client, userId, verdict.reason);
+      break;
     case "delete":
     case "soft": {
       const newcomer = !!userId && !acknowledged.has(userId) && !(await hasPostedBefore(userId));
       if (verdict.action === "soft" && !newcomer) {
-        if (userId)
-          await client.chat
-            .postEphemeral({
-              channel: SHIP_CHANNEL,
-              user: userId,
-              text:
-                "Hey you, yes you! Our clanker has a couple suggestions for your post that perhaps you could still edit into your ship. Keep in mind that low quality ships may be deleted :neocat_shocked:\n" +
-                verdict.reason,
-            })
-            .catch(console.error);
+        if (userId) await suggest(client, userId, verdict.reason);
         break;
       }
       if (!(await deleteMessage(client, ts, verdict.reason)) || !newcomer) return;
