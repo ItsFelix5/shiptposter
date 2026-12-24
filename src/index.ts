@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { App } from "@slack/bolt";
 import { deleteMessage, hasPostedBefore, notifyStewards, plain, shipLink } from "./apis";
 import { moderate } from "./moderation";
@@ -13,6 +14,11 @@ const app = new App({
 
 const reported = new Set<string>();
 const acknowledged = new Set<string>();
+
+const NO_REACTIONS_FILE = "no-reactions.json";
+const noReactions = new Set<string>(
+  existsSync(NO_REACTIONS_FILE) ? JSON.parse(readFileSync(NO_REACTIONS_FILE, "utf8")) : [],
+);
 
 const suggest = (client: App["client"], user: string, reason: string) =>
   client.chat
@@ -102,7 +108,7 @@ Now go forth and ship :D`,
   }
 
   const isReply = "thread_ts" in event && !!event.thread_ts && event.thread_ts !== ts;
-  if (userId && !isReply) {
+  if (userId && !isReply && !noReactions.has(userId)) {
     for (const name of Object.entries(REACTIONS)
       .filter(([k]) => new RegExp(k.length < 5 ? `(?<!\\w)${k}(?!\\w)` : k, "i").test(text))
       .map(([, emoji]) => emoji)) {
@@ -196,6 +202,19 @@ app.view({ type: "view_submission", callback_id: "delete_post" }, async ({ view,
   if (!view.private_metadata || !selected || !(selected in TEMPLATES)) return;
   await deleteMessage(app.client, view.private_metadata, TEMPLATES[selected as keyof typeof TEMPLATES], true);
   console.log(`<@${body.user.id}> deleted ${(view.blocks[0] as any).text.text}: ${selected}`);
+});
+
+app.command("/ship-reactions", async ({ command, ack, respond }) => {
+  await ack();
+  const disabled = !noReactions.delete(command.user_id);
+  if (disabled) noReactions.add(command.user_id);
+  writeFileSync(NO_REACTIONS_FILE, JSON.stringify([...noReactions]));
+  await respond({
+    response_type: "ephemeral",
+    text: disabled
+      ? "Okay, no more emoji reactions on your ships. Run `/ship-reactions` again if you miss them."
+      : "Emoji reactions are back on for your ships!",
+  });
 });
 
 app.action("ack_rules", async ({ ack, respond, body }) => {

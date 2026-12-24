@@ -9,10 +9,15 @@ features:
       type: message
       callback_id: report_ship
       description: Off topic or low quality post
+  slash_commands:
+    - command: /ship-reactions
+      description: Turn emoji reactions on your ships off or back on
+      should_escape: false
 oauth_config:
   scopes:
     bot:
       - chat:write
+      - commands
       - channels:history
       - groups:read
       - reactions:write
